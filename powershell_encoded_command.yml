@@ -1,0 +1,43 @@
+title: PowerShell Encoded Command Execution
+id: 7d4c5e6f-8a9b-4c3d-2e1f-3a4b5c6d7e8f
+status: experimental
+description: |
+    Detects execution of PowerShell with the -EncodedCommand (or aliases -enc, -e)
+    parameter, which is heavily used by attackers to obfuscate malicious payloads
+    and bypass command-line logging. While encoded commands have legitimate uses,
+    a high volume or unusual context is a strong indicator of post-exploitation
+    or initial access via macro-borne loaders.
+references:
+    - https://attack.mitre.org/techniques/T1059/001/
+    - https://docs.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_powershell_exe
+author: Biruk Aregu
+date: 2026/01/15
+tags:
+    - attack.execution
+    - attack.t1059.001
+    - attack.defense_evasion
+    - attack.t1027
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_image:
+        Image|endswith:
+            - '\powershell.exe'
+            - '\pwsh.exe'
+    selection_cmdline:
+        CommandLine|contains:
+            - ' -enc '
+            - ' -EncodedCommand '
+            - ' -e '
+            - ' -ec '
+    condition: selection_image and selection_cmdline
+fields:
+    - User
+    - ParentImage
+    - CommandLine
+falsepositives:
+    - Legitimate scripts using encoded commands for cross-system portability
+    - Some software installers that use encoded PowerShell for setup
+    - Microsoft Endpoint Configuration Manager (SCCM) deployment scripts
+level: high

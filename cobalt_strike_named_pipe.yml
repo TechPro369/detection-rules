@@ -1,0 +1,44 @@
+title: Cobalt Strike Default Named Pipe
+id: 6f7a8b9c-0d1e-2345-f012-345678901234
+status: stable
+description: |
+    Detects creation of named pipes matching default Cobalt Strike beacon patterns.
+    Cobalt Strike is the most prevalent commercial C2 framework used by both
+    legitimate red teams and adversaries (Conti, Trickbot, and many state actors).
+    Default named pipe patterns are a well-known IOC — operators who fail to
+    customize their malleable C2 profile leave this fingerprint behind.
+references:
+    - https://attack.mitre.org/techniques/T1572/
+    - https://www.cobaltstrike.com/help-malleable-c2
+    - https://github.com/SigmaHQ/sigma/blob/master/rules/windows/pipe_created/pipe_created_susp_cobaltstrike_default_pipes.yml
+author: Biruk Aregu
+date: 2026/01/15
+tags:
+    - attack.command_and_control
+    - attack.t1572
+    - cobaltstrike
+logsource:
+    product: windows
+    category: pipe_created
+detection:
+    selection:
+        PipeName|startswith:
+            - '\msagent_'
+            - '\MSSE-'
+            - '\postex_'
+            - '\status_'
+            - '\mojo.5688.'
+            - '\wkssvc'
+            - '\ntsvcs'
+            - '\scerpc'
+            - '\winsock2\CatalogChangeListener-'
+        PipeName|contains|all:
+            - 'msagent'
+    condition: selection
+fields:
+    - Image
+    - PipeName
+falsepositives:
+    - Legitimate red team or penetration test engagements (coordinate with red team to whitelist)
+    - Some default Windows service named pipes can match — verify pipe patterns carefully
+level: critical

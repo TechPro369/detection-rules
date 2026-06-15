@@ -1,0 +1,42 @@
+title: Suspicious OAuth Application Consent Grant
+id: 5e6f7a8b-9c0d-1234-ef01-234567890123
+status: experimental
+description: |
+    Detects user-driven consent grants to OAuth applications, a common technique
+    in modern phishing campaigns ("illicit consent grant" attacks). Adversaries
+    register a malicious application, phish a user to grant it broad permissions
+    (Mail.Read, Files.Read.All, offline_access), and then access the user's data
+    without needing the password — bypassing MFA entirely.
+references:
+    - https://attack.mitre.org/techniques/T1528/
+    - https://learn.microsoft.com/en-us/defender-cloud-apps/investigate-risky-oauth
+    - https://www.microsoft.com/en-us/security/blog/2022/09/22/malicious-oauth-applications-abuse-cloud-email-services-to-spread-spam/
+author: Biruk Aregu
+date: 2026/01/15
+tags:
+    - attack.credential_access
+    - attack.t1528
+logsource:
+    product: azure
+    service: auditlogs
+detection:
+    selection:
+        OperationName: 'Consent to application'
+        ResultType: 'success'
+    high_risk_scopes:
+        TargetResources.modifiedProperties.newValue|contains:
+            - 'Mail.Read'
+            - 'Mail.ReadWrite'
+            - 'Files.Read.All'
+            - 'Files.ReadWrite.All'
+            - 'offline_access'
+            - 'Directory.Read.All'
+    condition: selection and high_risk_scopes
+fields:
+    - InitiatedBy.user.userPrincipalName
+    - TargetResources.displayName
+    - TargetResources.modifiedProperties
+falsepositives:
+    - Legitimate enterprise application onboarding (should go through admin consent)
+    - Approved third-party productivity tools
+level: high

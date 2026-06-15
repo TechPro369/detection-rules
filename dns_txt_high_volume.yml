@@ -1,0 +1,36 @@
+title: Suspicious DNS TXT Record Query Volume
+id: 7a8b9c0d-1e2f-3456-0123-456789012345
+status: experimental
+description: |
+    Detects unusually high volume of DNS TXT record queries from a single host,
+    consistent with DNS tunneling or C2 over DNS. TXT records can carry arbitrary
+    string data and are abused for both data exfiltration and command channels.
+    Frameworks like dnscat2, Cobalt Strike's DNS beacon, and Iodine all leave
+    this pattern in DNS query logs.
+references:
+    - https://attack.mitre.org/techniques/T1071/004/
+    - https://attack.mitre.org/techniques/T1048/003/
+author: Biruk Aregu
+date: 2026/01/15
+tags:
+    - attack.command_and_control
+    - attack.t1071.004
+    - attack.exfiltration
+    - attack.t1048.003
+logsource:
+    category: dns
+    product: zeek
+detection:
+    selection:
+        query_type: 'TXT'
+    timeframe: 10m
+    condition: selection | count() by src_ip > 100
+fields:
+    - src_ip
+    - query
+    - answer_count
+falsepositives:
+    - Email security gateways performing SPF/DKIM/DMARC lookups (high TXT volume is normal)
+    - Certificate validation services (Let's Encrypt DNS-01 challenges)
+    - Some CDN and DDoS mitigation health checks
+level: medium

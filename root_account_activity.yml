@@ -1,0 +1,38 @@
+title: AWS Root Account Activity Detected
+id: 2b3c4d5e-6f7a-8901-bcde-f01234567890
+status: stable
+description: |
+    Detects API activity performed by the AWS root account. AWS strongly recommends
+    that the root account be locked away after initial setup and never used for
+    day-to-day operations. Any root account activity is a high-fidelity signal of
+    either misconfiguration or compromise and should trigger immediate investigation.
+references:
+    - https://attack.mitre.org/techniques/T1078/004/
+    - https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html#lock-away-credentials
+    - https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-event-reference-record-contents.html
+author: Biruk Aregu
+date: 2026/01/15
+tags:
+    - attack.privilege_escalation
+    - attack.persistence
+    - attack.t1078.004
+logsource:
+    product: aws
+    service: cloudtrail
+detection:
+    selection:
+        userIdentity.type: 'Root'
+    filter_console_signin_only:
+        eventName: 'ConsoleLogin'
+        errorMessage|exists: false
+    condition: selection
+fields:
+    - eventName
+    - eventSource
+    - sourceIPAddress
+    - userAgent
+    - awsRegion
+falsepositives:
+    - Initial AWS account setup (one-time event, should be rare)
+    - Billing or support cases that explicitly require root access (document and alert)
+level: critical

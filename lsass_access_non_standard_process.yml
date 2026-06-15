@@ -1,0 +1,43 @@
+title: LSASS Process Access from Non-Standard Source
+id: 8c3b9d5e-4f1a-4c2d-9b1e-1f2c3d4e5f6a
+status: experimental
+description: |
+    Detects suspicious process access to lsass.exe with read access permissions,
+    a common indicator of credential dumping tools like Mimikatz, Pypykatz, or
+    custom credential theft utilities. The LSASS process holds authenticated user
+    credentials in memory and is a primary target for post-compromise credential access.
+references:
+    - https://attack.mitre.org/techniques/T1003/001/
+    - https://github.com/gentilkiwi/mimikatz
+    - https://blog.f-secure.com/lsass-shtinkering/
+author: Biruk Aregu
+date: 2026/01/15
+tags:
+    - attack.credential_access
+    - attack.t1003.001
+logsource:
+    category: process_access
+    product: windows
+detection:
+    selection:
+        TargetImage|endswith: '\lsass.exe'
+        GrantedAccess|contains:
+            - '0x1010'
+            - '0x1410'
+            - '0x1438'
+            - '0x143a'
+            - '0x1fffff'
+    filter_legitimate:
+        SourceImage|endswith:
+            - '\MsMpEng.exe'
+            - '\svchost.exe'
+            - '\wininit.exe'
+            - '\csrss.exe'
+            - '\services.exe'
+            - '\lsm.exe'
+    condition: selection and not filter_legitimate
+falsepositives:
+    - Legitimate security tools (EDR, AV) querying LSASS — tune by SourceImage
+    - System administration utilities such as Process Explorer when run by IT staff
+    - Some debugger tools used by developers
+level: critical

@@ -1,0 +1,37 @@
+title: WMI Event Subscription Persistence
+id: 3a4b5c6d-7e8f-4901-b2c3-1d2e3f4a5b6c
+status: experimental
+description: |
+    Detects creation of WMI permanent event subscriptions, a stealthy persistence
+    mechanism that survives reboots and is typically invisible to non-WMI-aware
+    monitoring. WMI persistence has been used by APT groups including APT29,
+    Turla, and many ransomware affiliates to maintain long-term access.
+references:
+    - https://attack.mitre.org/techniques/T1546/003/
+    - https://www.mandiant.com/resources/blog/wmi-vs-wmi-monitoring-wmi-with-wmi
+    - https://posts.specterops.io/threat-hunting-with-jupyter-notebooks-part-4-sql-join-via-apache-sparksql-6630928c931e
+author: Biruk Aregu
+date: 2026/01/15
+tags:
+    - attack.persistence
+    - attack.privilege_escalation
+    - attack.t1546.003
+logsource:
+    product: windows
+    service: wmi
+detection:
+    selection_subscription:
+        EventID:
+            - 5860  # Temporary subscription registered
+            - 5861  # Permanent subscription registered
+    condition: selection_subscription
+fields:
+    - EventID
+    - User
+    - Operation
+    - PossibleCause
+falsepositives:
+    - Legitimate enterprise software using WMI for monitoring (rare but possible)
+    - SCCM and similar management agents
+    - Some antivirus and EDR products use WMI subscriptions defensively
+level: high

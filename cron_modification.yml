@@ -1,0 +1,45 @@
+title: Suspicious Cron Job Modification
+id: 1a2b3c4d-5e6f-7890-abcd-ef0123456789
+status: experimental
+description: |
+    Detects modification of system cron files or user crontabs in ways consistent
+    with Linux persistence. Adversaries commonly write to /etc/cron.d/,
+    /etc/crontab, or /var/spool/cron/crontabs/ to establish recurring execution
+    of malicious payloads.
+references:
+    - https://attack.mitre.org/techniques/T1053/003/
+author: Biruk Aregu
+date: 2026/01/15
+tags:
+    - attack.persistence
+    - attack.privilege_escalation
+    - attack.t1053.003
+logsource:
+    product: linux
+    category: file_event
+detection:
+    selection_paths:
+        TargetFilename|startswith:
+            - '/etc/cron.'
+            - '/etc/crontab'
+            - '/var/spool/cron/crontabs/'
+            - '/etc/cron.d/'
+            - '/etc/cron.hourly/'
+            - '/etc/cron.daily/'
+            - '/etc/cron.weekly/'
+            - '/etc/cron.monthly/'
+    filter_legitimate:
+        Image|endswith:
+            - '/usr/sbin/cron'
+            - '/usr/bin/crontab'
+            - '/usr/sbin/anacron'
+    condition: selection_paths and not filter_legitimate
+fields:
+    - Image
+    - User
+    - TargetFilename
+falsepositives:
+    - Administrators editing crontabs interactively
+    - Configuration management tools (Ansible, Puppet, Chef, Salt)
+    - Package installations adding scheduled maintenance jobs
+level: medium

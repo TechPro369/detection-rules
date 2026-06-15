@@ -1,0 +1,37 @@
+title: SSH Brute Force Attempt from Single Source
+id: 9f8e7d6c-5b4a-4039-2817-263544536271
+status: experimental
+description: |
+    Detects multiple failed SSH authentication attempts from a single source IP
+    within a short time window, indicating credential brute force or password
+    spraying activity. Tuning the threshold and time window per environment is
+    critical — internet-exposed SSH services routinely see thousands of attempts
+    per hour from automated scanners.
+references:
+    - https://attack.mitre.org/techniques/T1110/001/
+    - https://attack.mitre.org/techniques/T1110/003/
+author: Biruk Aregu
+date: 2026/01/15
+tags:
+    - attack.credential_access
+    - attack.t1110.001
+    - attack.t1110.003
+logsource:
+    product: linux
+    service: auth
+detection:
+    selection:
+        - 'Failed password for'
+        - 'authentication failure'
+        - 'Invalid user'
+    timeframe: 5m
+    condition: selection | count() by SourceIP > 10
+fields:
+    - SourceIP
+    - User
+    - Timestamp
+falsepositives:
+    - Internet-exposed SSH services from scanners and bots — recommend pre-filtering known sources
+    - Legitimate users with mistyped passwords (low volume, single user)
+    - Vulnerability scanners run by the security team
+level: medium

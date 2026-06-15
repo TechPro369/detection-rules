@@ -1,0 +1,38 @@
+title: AWS CloudTrail Logging Disabled or Tampered
+id: 3c4d5e6f-7a8b-9012-cdef-012345678901
+status: stable
+description: |
+    Detects API calls that disable, delete, or modify CloudTrail trails. CloudTrail
+    is the foundational audit log for AWS — adversaries who gain administrative
+    access frequently target it first to cover their tracks. This is a
+    high-fidelity indicator of post-compromise defense evasion.
+references:
+    - https://attack.mitre.org/techniques/T1562/008/
+    - https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-update-a-trail-console.html
+author: Biruk Aregu
+date: 2026/01/15
+tags:
+    - attack.defense_evasion
+    - attack.t1562.008
+logsource:
+    product: aws
+    service: cloudtrail
+detection:
+    selection:
+        eventSource: 'cloudtrail.amazonaws.com'
+        eventName:
+            - 'StopLogging'
+            - 'DeleteTrail'
+            - 'UpdateTrail'
+            - 'PutEventSelectors'
+    condition: selection
+fields:
+    - eventName
+    - userIdentity.arn
+    - sourceIPAddress
+    - userAgent
+    - requestParameters
+falsepositives:
+    - Authorized infrastructure changes (typically performed by IaC tooling — Terraform, CloudFormation)
+    - Legitimate trail reconfiguration during audit setup
+level: critical
